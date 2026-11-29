@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Mvc;
 using Microsoft.EntityFrameworkCore;
 using MovieApi.Models;
 using MovieApi;
+using MovieApi.DTOs;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -41,6 +42,66 @@ public class MoviesController : ControllerBase
         }
 
         return movie;
+    }
+
+    // GET /api/movies/{id}/details
+    /*[HttpGet("{id}/details")]
+    public async Task<ActionResult<MovieDetails>> GetMovieDetails(int id)
+    {
+        var movie = await _context.MovieDetails.FindAsync(id);
+
+        if(movie == null)
+        {
+            return NotFound();
+        }
+
+        return movie;
+    }*/
+    [HttpGet("{id}/details")]
+    public async Task<ActionResult<MovieDetailsDto>> GetMovieDetails(int id)
+    {
+        var movieDetailsDto = await _context.Movies
+            .Where(m => m.Id == id)
+            .Select(m => new MovieDetailsDto
+            {
+                Movie = new MovieDto
+                {
+                    Title = m.Title,
+                    Year = m.Year,
+                    Genre = m.Genre,
+                    Duration = m.Duration
+                },
+                MovieStats = new MovieStatsDto
+                {
+                    Synopsis = m.MovieDetails != null ? m.MovieDetails.Synopsis : string.Empty,
+                    Language = m.MovieDetails != null ? m.MovieDetails.Language : string.Empty,
+                    Budget = m.MovieDetails != null ? m.MovieDetails.Budget : 0m
+                },
+                Reviews = m.Reviews
+                    .Select(r => new ReviewDto
+                    {
+                        ReviewerName = r.ReviewerName,
+                        Comment = r.Comment,
+                        Rating = r.Rating
+                    })
+                    .ToList(),
+                Actors = m.Actors
+                    .Select(a => new ActorDto
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        BirthYear = a.BirthYear
+                    })
+                    .ToList()
+            })
+            .FirstOrDefaultAsync();
+
+        if (movieDetailsDto == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(movieDetailsDto);
     }
 
     // PUT: api/Movies/5
