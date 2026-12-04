@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MovieApi.DTOs
+namespace MovieCore.DTOs
 {
     // I removed the criterias because I want this to be a "read-DTO"
     public class ReviewDto

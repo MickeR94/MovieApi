@@ -1,6 +1,6 @@
 ﻿using System.ComponentModel.DataAnnotations;
 
-namespace MovieApi.Models
+namespace MovieCore.Entities
 {
     public class Review
     {

@@ -1,6 +1,5 @@
-
 using Microsoft.EntityFrameworkCore;
-using MovieApi.Extensions;
+using MovieData;
 
 namespace MovieApi
 {

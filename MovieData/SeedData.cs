@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MovieApi.Models; // using Models to gain access to everything Movie[] needs
-namespace MovieApi.Extensions
+using MovieCore.Entities;
+namespace MovieData
 {
     public static class SeedData
     {

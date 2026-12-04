@@ -1,6 +1,6 @@
 ﻿using Microsoft.EntityFrameworkCore;
-using MovieApi.Models;
-namespace MovieApi
+using MovieCore.Entities;
+namespace MovieData
 {
     public class MovieApiContext : DbContext
     {
