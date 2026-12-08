@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.Identity.Client;
 using MovieCore.DomainContracts;
 using MovieCore.Entities;
 
@@ -22,8 +23,12 @@ namespace MovieData.Repositories
                 .ToListAsync();
         }
 
-        public async Task<Movie> GetAsync(int id)
+        public async Task<Movie?> GetAsync(int id)
         {
+            return await _context.Movies.FirstOrDefaultAsync(m => m.Id == id);
+
+            // Old version
+            /*
             var movie = await _context.Movies.FirstOrDefaultAsync(
                 m => m.Id == id);
 
@@ -32,7 +37,25 @@ namespace MovieData.Repositories
                 throw new KeyNotFoundException($"Movie med id {id} hittades inte");
             }
 
-            return movie;
+            return movie;*/
+        }
+
+        // Updated from part 3 task 1. Corresponding changes have been made in IMovieRepository. Method called in MoviesController
+        public async Task<Movie?> GetWithDetailsAsync(int id)
+        {
+            return await _context.Movies
+                .AsNoTracking()
+                .Include(m => m.MovieDetails)
+                .Include(m => m.Reviews)
+                .Include(m => m.Actors)
+                .FirstOrDefaultAsync(m => m.Id == id);
+        }
+
+        public async Task<Movie?> GetWithActorsAsync(int id)
+        {
+            return await _context.Movies
+                .Include(m => m.Actors)
+                .FirstOrDefaultAsync(m => m.Id == id);
         }
 
         public async Task<bool> AnyAsync(int id)

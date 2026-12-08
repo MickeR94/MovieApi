@@ -8,7 +8,9 @@ namespace MovieCore.DomainContracts
     public interface IMovieRepository
     {
         Task<IEnumerable<Movie>> GetAllAsync();
-        Task<Movie> GetAsync(int id);
+        Task<Movie?> GetAsync(int id);
+        Task<Movie?> GetWithDetailsAsync(int id);  // Newly added to correctly get movies with details using IUnitOfWork in MoviesController
+        Task<Movie?> GetWithActorsAsync(int id); // Newly added
         Task<bool> AnyAsync(int id);
         void Add(Movie movie);
         void Update(Movie movie);

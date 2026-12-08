@@ -25,9 +25,12 @@ namespace MovieData.Repositories
         }
 
         // Looking for a specific actor based on Id. If found, the actor is returned
-        public async Task<Actor> GetAsync(int id)
+        public async Task<Actor?> GetAsync(int id)
         {
-            var actor = await _context.Actors.FirstOrDefaultAsync(
+            return await _context.Actors.FirstOrDefaultAsync(a => a.Id == id);
+
+            // Old version
+            /*var actor = await _context.Actors.FirstOrDefaultAsync(
                 a => a.Id == id);
 
             if (actor == null)
@@ -35,7 +38,7 @@ namespace MovieData.Repositories
                 throw new KeyNotFoundException($"Actor med id {id} hittades inte");
             }
 
-            return actor;
+            return actor;*/
         }
 
         // Looking for an actor based on Id. If found, the method returns true

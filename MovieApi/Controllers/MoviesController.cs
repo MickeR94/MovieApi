@@ -3,13 +3,14 @@ using Microsoft.EntityFrameworkCore;
 using MovieCore.Entities;
 using MovieData;
 using MovieCore.DTOs;
+using MovieCore.DomainContracts;
 
 [Route("api/[controller]")]
 [ApiController]
 public class MoviesController : ControllerBase
 {
-    private readonly MovieApiContext _context;
-    public MoviesController(MovieApiContext context)
+    private readonly IUnitOfWork _context;
+    public MoviesController(IUnitOfWork context)
     {
         _context = context;
     }
@@ -18,8 +19,8 @@ public class MoviesController : ControllerBase
     [HttpGet]
     public async Task<ActionResult<IEnumerable<Movie>>> GetMovie()
     {
-
-        return await _context.Movies.ToListAsync(); //<-- The original. Gives 200 OK but does not show any details, actors och reviews
+        var movies = await _context.Movies.GetAllAsync();
+        return Ok(movies);
 
         /*var movies = await _context.Movies
         .Include(m => m.MovieDetails)
@@ -34,7 +35,7 @@ public class MoviesController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<Movie>> GetMovie(int id)
     {
-        var movie = await _context.Movies.FindAsync(id);
+        var movie = await _context.Movies.GetAsync(id);
 
         if (movie == null)
         {
@@ -57,9 +58,53 @@ public class MoviesController : ControllerBase
 
         return movie;
     }*/
+
+    // GET api/Movies/{id}/details
     [HttpGet("{id}/details")]
     public async Task<ActionResult<MovieDetailsDto>> GetMovieDetails(int id)
     {
+        var movie = await _context.Movies.GetWithDetailsAsync(id); // The new method GetWithDetailsAsync
+        
+        if(movie == null)
+        {
+            return NotFound();
+        }
+
+        var dto = new MovieDetailsDto
+        {
+            Movie = new MovieDto
+            {
+                Title = movie.Title,
+                Year = movie.Year,
+                Genre = movie.Genre,
+                Duration = movie.Duration
+            },
+            MovieStats = new MovieStatsDto
+            {
+                Synopsis = movie.MovieDetails?.Synopsis ?? string.Empty,
+                Language = movie.MovieDetails?.Language ?? string.Empty,
+                Budget = movie.MovieDetails?.Budget ?? 0m
+            },
+            Reviews = movie.Reviews
+            .Select(r => new ReviewDto
+            {
+                ReviewerName = r.ReviewerName,
+                Comment = r.Comment,
+                Rating = r.Rating
+            }).ToList(),
+            Actors = movie.Actors
+                .Select(a => new ActorDto
+                {
+                    Id = a.Id,
+                    Name = a.Name,
+                    BirthYear = a.BirthYear
+                }).ToList()
+        };
+
+        return Ok(dto);
+        
+        // Old version, pre implementation of IUnitOfWork
+        /*
         var movieDetailsDto = await _context.Movies
             .Where(m => m.Id == id)
             .Select(m => new MovieDetailsDto
@@ -102,37 +147,49 @@ public class MoviesController : ControllerBase
         }
 
         return Ok(movieDetailsDto);
+        */
     }
 
     // PUT: api/Movies/5
     // To protect from overposting attacks, see https://go.microsoft.com/fwlink/?linkid=2123754
     [HttpPut("{id}")]
-    public async Task<IActionResult> PutMovie(int? id, Movie movie)
+    public async Task<IActionResult> PutMovie(int id, Movie movie)
     {
         if (id != movie.Id)
         {
             return BadRequest();
         }
 
-        _context.Entry(movie).State = EntityState.Modified;
+        if(!await _context.Movies.AnyAsync(id))
+        {
+            return NotFound();
+        }
 
-        try
-        {
-            await _context.SaveChangesAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!MovieExists(id))
-            {
-                return NotFound();
-            }
-            else
-            {
-                throw;
-            }
-        }
+        _context.Movies.Update(movie);
+        await _context.CompleteAsync();
 
         return NoContent();
+
+            /* OLD verion
+            _context.Entry(movie).State = EntityState.Modified;
+
+            try
+            {
+                await _context.CompleteAsync();
+            }
+            catch (DbUpdateConcurrencyException)
+            {
+                if (!MovieExists(id))
+                {
+                    return NotFound();
+                }
+                else
+                {
+                    throw;
+                }
+            }*/
+
+
     }
 
     // POST: api/Movies
@@ -141,29 +198,30 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<Movie>> PostMovie(Movie movie)
     {
         _context.Movies.Add(movie);
-        await _context.SaveChangesAsync();
+        await _context.CompleteAsync();
 
-        return CreatedAtAction("GetMovie", new { id = movie.Id }, movie);
+        return CreatedAtAction(nameof(GetMovie), new { id = movie.Id }, movie);
     }
 
     // DELETE: api/Movies/5
     [HttpDelete("{id}")]
-    public async Task<IActionResult> DeleteMovie(int? id)
+    public async Task<IActionResult> DeleteMovie(int id)
     {
-        var movie = await _context.Movies.FindAsync(id);
+        var movie = await _context.Movies.GetAsync(id);
         if (movie == null)
         {
             return NotFound();
         }
 
         _context.Movies.Remove(movie);
-        await _context.SaveChangesAsync();
+        await _context.CompleteAsync();
 
         return NoContent();
     }
 
-    private bool MovieExists(int? id)
+    // No longer needed because AnyAsync has taken its place
+    /*private bool MovieExists(int? id)
     {
         return _context.Movies.Any(e => e.Id == id);
-    }
+    }*/
 }

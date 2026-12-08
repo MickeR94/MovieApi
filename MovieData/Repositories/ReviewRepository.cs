@@ -40,6 +40,14 @@ namespace MovieData.Repositories
             return review;
         }
 
+        public async Task<IEnumerable<Review>> GetByMovieIdAsync(int movieId)
+        {
+            return await _context.Reviews
+                .AsNoTracking()
+                .Where(r => r.MovieId == movieId)
+                .ToListAsync();
+        }
+
         public void Add(Review review)
         {
             _context.Reviews.Add(review);
