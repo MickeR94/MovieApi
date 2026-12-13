@@ -1,101 +1,37 @@
 ﻿using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using MovieCore.DomainContracts;
-using MovieCore.Entities;
+using Movie.Service.Contracts;
+using MovieCore.DTOs;
 
 [Route("api/[controller]")]
 [ApiController]
 public class ActorsController : ControllerBase
 {
-    private readonly IUnitOfWork _unitOfWork;
+    private readonly IServiceManager _serviceManager;
 
-    public ActorsController(IUnitOfWork unitOfWork)
+    public ActorsController(IServiceManager serviceManager)
     {
-        _unitOfWork = unitOfWork;
+        _serviceManager = serviceManager;
     }
 
-    // GET api/Actors
+    // GET api/Actors?page=1&pageSize=10
     [HttpGet]
-    public async Task<ActionResult<IEnumerable<Actor>>> GetActor()
+    public async Task<ActionResult<PagedResult<ActorDto>>> GetActors([FromQuery] PagingParameters pagingParameters)
     {
-        return Ok(await _unitOfWork.Actors.GetAllAsync());
+        var result = await _serviceManager.ActorService.GetPagedAsync(pagingParameters);
+        return Ok(result);
     }
 
-    // Get /api/Actors/3
+    // GET api/Actors/3
     [HttpGet("{id}")]
-    public async Task<ActionResult<Actor>> GetActor(int id)
+    public async Task<ActionResult<ActorDto>> GetActor(int id)
     {
-        var actor = await _unitOfWork.Actors.GetAsync(id);
+        var actor = await _serviceManager.ActorService.GetByIdAsync(id);
 
         if (actor == null)
         {
             return NotFound();
         }
 
-        return actor;
-    }
-
-    // PUT /api/actors/{id}
-    [HttpPut("{id}")]
-    public async Task<IActionResult> PutActor(int id, Actor actor)
-    {
-        if (id != actor.Id)
-        {
-            return BadRequest();
-        }
-
-        _unitOfWork.Actors.Update(actor);
-
-        try
-        {
-            await _unitOfWork.CompleteAsync();
-        }
-        catch (DbUpdateConcurrencyException)
-        {
-            if (!await _unitOfWork.Actors.AnyAsync(id))
-            {
-                return NotFound();
-            }
-
-            throw;
-        }
-
-        return NoContent();
-    }
-
-    // POST: api/actors
-    [HttpPost]
-    public async Task<ActionResult<Actor>> PostActor(Actor actor)
-    {
-        _unitOfWork.Actors.Add(actor);
-        await _unitOfWork.CompleteAsync();
-
-        return CreatedAtAction(nameof(GetActor), new { id = actor.Id }, actor);
-    }
-
-    // POST: api/movies/{movieId}/actors/{actorId}
-    [HttpPost("/api/movies/{movieId}/actors/{actorId}")]
-    public async Task<ActionResult<Actor>> PostMovieActor(int movieId, int actorId)
-    {
-        var movie = await _unitOfWork.Movies.GetWithActorsAsync(movieId);
-        if (movie == null)
-        {
-            return NotFound($"Filmen med id {movieId} hittades ej");
-        }
-
-        var actor = await _unitOfWork.Actors.GetAsync(actorId);
-        if (actor == null)
-        {
-            return NotFound($"Skådespelaren med id {actorId} hittades ej");
-        }
-
-        if (!movie.Actors.Contains(actor))
-        {
-            movie.Actors.Add(actor);
-            await _unitOfWork.CompleteAsync();
-        }
-
         return Ok(actor);
     }
 }
-

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
 using MovieCore.DomainContracts;
+using MovieCore.DTOs;
 using MovieCore.Entities;
 
 namespace MovieData.Repositories
@@ -22,6 +23,22 @@ namespace MovieData.Repositories
             return await _context.Actors
                 .AsNoTracking()
                 .ToListAsync();
+        }
+
+        public async Task<(IEnumerable<Actor> Items, int TotalCount)> GetPagedAsync(PagingParameters parameters)
+        {
+            // Number of actors in the db - count
+            var totalCount = await _context.Actors.CountAsync();
+
+            // Sort, skip, take
+            var items = await _context.Actors
+                .AsNoTracking()
+                .OrderBy(a => a.Id)
+                .Skip((parameters.Page - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
         }
 
         // Looking for a specific actor based on Id. If found, the actor is returned

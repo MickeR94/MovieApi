@@ -1,0 +1,109 @@
+﻿using Movie.Service.Contracts;
+using MovieCore.DomainContracts;
+using MovieCore.DTOs;
+using System;
+using System.Collections.Generic;
+using System.Text;
+
+namespace Movie.Services
+{
+    public class MovieService : IMovieService
+    {
+        private readonly IUnitOfWork _unitOfWork;
+
+        public MovieService(IUnitOfWork unitOfWork)
+        {
+            _unitOfWork = unitOfWork;
+        }
+
+        // GetAllAsync method
+        public async Task<IEnumerable<MovieDto>> GetAllAsync(CancellationToken cancellationToken = default)
+        {
+            var movies = await _unitOfWork.Movies.GetAllAsync();
+
+            var movieDtos = movies.Select(m => new MovieDto
+            {
+                Id = m.Id,
+                Title = m.Title,
+                Year = m.Year,
+                Duration = m.Duration,
+                Genre = m.Genre
+            }).ToList();
+
+            return movieDtos;
+        }
+
+        public async Task<PagedResult<MovieDto>> GetPagedAsync(PagingParameters pagingParameters, CancellationToken cancellationToken = default)
+        {
+            // Recieve package and put Items in items, TotalCount in totalCount.
+            var (items, totalCount) = await _unitOfWork.Movies.GetPagedAsync(pagingParameters);
+
+            var dtos = items.Select(m => new MovieDto
+            {
+                Id = m.Id,
+                Title = m.Title,
+                Year = m.Year,
+                Duration = m.Duration,
+                Genre = m.Genre
+            }).ToList();
+
+            return new PagedResult<MovieDto>
+            {
+                Data = dtos,
+                Meta = new PagingMetadata
+                {
+                    TotalItems = totalCount,
+                    CurrentPage = pagingParameters.Page,
+                    TotalPages = (int)Math.Ceiling(totalCount / (double)pagingParameters.PageSize),
+                    PageSize = pagingParameters.PageSize
+                }
+            };
+        }
+
+        // GetByIdAsync method
+        public async Task<MovieDetailsDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var movie = await _unitOfWork.Movies.GetWithDetailsAsync(id); 
+
+            if(movie == null)
+            {
+                return null;
+            }
+
+            var dto = new MovieDetailsDto
+            {
+                Movie = new MovieDto
+                {
+                    Id = movie.Id,
+                    Title = movie.Title,
+                    Year = movie.Year,
+                    Genre = movie.Genre,
+                    Duration = movie.Duration
+                },
+                MovieStats = new MovieStatsDto
+                {
+                    Synopsis = movie.MovieDetails?.Synopsis ?? string.Empty,
+                    Language = movie.MovieDetails?.Language ?? string.Empty,
+                    Budget = movie.MovieDetails?.Budget ?? 0m
+                },
+                Reviews = movie.Reviews
+                .Select(r => new ReviewDto
+                {
+                    ReviewerName = r.ReviewerName,
+                    Comment = r.Comment,
+                    Rating = r.Rating
+                }).ToList(),
+                Actors = movie.Actors
+                    .Select(a => new ActorDto
+                    {
+                        Id = a.Id,
+                        Name = a.Name,
+                        BirthYear = a.BirthYear
+                    }).ToList()
+            };
+
+            return dto;
+        }
+    }
+            
+}

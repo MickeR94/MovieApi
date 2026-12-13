@@ -2,6 +2,8 @@ using Microsoft.EntityFrameworkCore;
 using MovieCore.DomainContracts;
 using MovieData;
 using MovieData.Repositories;
+using Movie.Service.Contracts;
+using Movie.Services;
 
 namespace MovieApi
 {
@@ -21,7 +23,8 @@ namespace MovieApi
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
 
             builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
-               
+            builder.Services.AddScoped<IServiceManager, ServiceManager>();
+
 
             var app = builder.Build();
 

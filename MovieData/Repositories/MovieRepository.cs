@@ -4,6 +4,7 @@ using System.Text;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Identity.Client;
 using MovieCore.DomainContracts;
+using MovieCore.DTOs;
 using MovieCore.Entities;
 
 namespace MovieData.Repositories
@@ -21,6 +22,21 @@ namespace MovieData.Repositories
             return await _context.Movies
                 .AsNoTracking()
                 .ToListAsync();
+        }
+
+        public async Task<(IEnumerable<Movie> Items, int TotalCount)> GetPagedAsync(PagingParameters parameters)
+        {
+            // Counting all movies in the DB
+            var totalCount = await _context.Movies.CountAsync();
+
+            var items = await _context.Movies
+                .AsNoTracking()
+                .OrderBy(m => m.Id) //Or by title could be cool. If that's the case, add .ThenBy for Id so movies with same names are always in same order
+                .Skip((parameters.Page - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
+                .ToListAsync();
+
+            return (items, totalCount);
         }
 
         public async Task<Movie?> GetAsync(int id)
