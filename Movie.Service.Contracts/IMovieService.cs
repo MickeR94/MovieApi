@@ -7,8 +7,10 @@ namespace Movie.Service.Contracts
 {
     public interface IMovieService
     {
-        Task<IEnumerable<MovieDto>> GetAllAsync(CancellationToken cancellationToken = default);
+        Task<IEnumerable<MovieDto>> GetAllAsync(CancellationToken cancellationToken = default);        
         Task<MovieDetailsDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default);
         Task<PagedResult<MovieDto>> GetPagedAsync(PagingParameters pagingParameters, CancellationToken cancellationToken = default);
+        Task<MovieDto> CreateAsync(MovieCreateDto createDto, CancellationToken cancellationToken = default);
+        Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
     }
 }

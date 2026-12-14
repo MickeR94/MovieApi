@@ -1,6 +1,7 @@
 ﻿using Movie.Service.Contracts;
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
+using MovieCore.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -103,6 +104,42 @@ namespace Movie.Services
             };
 
             return dto;
+        }
+
+        public async Task<MovieDto> CreateAsync(MovieCreateDto createDto, CancellationToken cancellationToken = default)
+        {
+            var movie = new MovieCore.Entities.Movie
+            {                
+                Title = createDto.Title,
+                Year = createDto.Year,
+                Genre = createDto.Genre,
+                Duration = createDto.Duration
+            };
+
+            _unitOfWork.Movies.Add(movie);
+            await _unitOfWork.CompleteAsync();
+
+            return new MovieDto
+            {
+                Id = movie.Id,
+                Title = movie.Title,
+                Year = movie.Year,
+                Genre = movie.Genre,
+                Duration = movie.Duration
+            };
+        }
+
+        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var movie = await _unitOfWork.Movies.GetAsync(id);
+            if(movie == null)
+            {
+                return false;
+            }
+            _unitOfWork.Movies.Remove(movie);
+            await _unitOfWork.CompleteAsync();
+
+            return true;
         }
     }
             

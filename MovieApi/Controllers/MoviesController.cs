@@ -33,4 +33,26 @@ public class MoviesController : ControllerBase
 
         return Ok(dto);
     }
+
+    // POST: api/Movies
+    [HttpPost]
+    public async Task<ActionResult<MovieDto>> PostMovie(MovieCreateDto createDto)
+    {
+        var created = await _serviceManager.MovieService.CreateAsync(createDto);
+        return CreatedAtAction(nameof(GetMovieDetails), new { id = created.Id }, created);
+    }
+
+    [HttpDelete("{id}")]
+    public async Task<IActionResult> DeleteMovie(int id)
+    {
+        var deleted = await _serviceManager.MovieService.DeleteAsync(id);
+
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
 }
