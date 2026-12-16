@@ -79,5 +79,40 @@ namespace Movie.Services
 
             return true;
         }
+
+        public async Task<ActorDto> CreateAsync(ActorCreateDto createDto, CancellationToken cancellationToken = default)
+        {
+            var actor = new MovieCore.Entities.Actor
+            {
+                Name = createDto.Name,
+                BirthYear = createDto.BirthYear
+            };
+
+            _unitOfWork.Actors.Add(actor);
+            await _unitOfWork.CompleteAsync();
+
+            return new ActorDto
+            {
+                Id = actor.Id,
+                Name = actor.Name,
+                BirthYear = actor.BirthYear
+            };
+        }
+
+        public async Task<bool> UpdateAsync(int id, ActorUpdateDto updateDto, CancellationToken cancellationToken = default)
+        {
+            var actor = await _unitOfWork.Actors.GetAsync(id);
+            if(actor == null)
+            {
+                return false;
+            }
+
+            // Can this be done more efficiently? How does this affect memory or other resource use? What would happen if there were 100s of entries that are to be changed? What if only a few out of the hundred need to be changed?
+            actor.Name = updateDto.Name;
+            actor.BirthYear = updateDto.BirthYear;
+            await _unitOfWork.CompleteAsync();
+
+            return true;
+        }
     }
 }

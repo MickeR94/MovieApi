@@ -47,4 +47,25 @@ public class ActorsController : ControllerBase
 
         return NoContent();
     }
+
+    //POST api/Actors
+    [HttpPost]
+    public async Task<ActionResult<ActorDto>> CreateActor(ActorCreateDto createDto)
+    {
+        var created = await _serviceManager.ActorService.CreateAsync(createDto);
+        return CreatedAtAction(nameof(GetActor), new { id = created.Id }, created);
+    }
+
+    // PUT api/Actors/id
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateActor(int id, ActorUpdateDto updateDto)
+    {
+        var updated = await _serviceManager.ActorService.UpdateAsync(id, updateDto);
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
 }
