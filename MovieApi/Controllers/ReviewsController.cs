@@ -26,7 +26,7 @@ namespace MovieApi.Controllers
             return Ok(reviews);
         }
 
-        
+
         // POST /api/movies/{movieId}/reviews <-- Post a review to a specific movie, key is movieId
         /*
         [HttpPost("/api/movies/{movieId}/reviews")]
@@ -44,22 +44,32 @@ namespace MovieApi.Controllers
             return Created("", review);
         }*/
 
-        /*
-        // DELETE /api/reviews/{id}
-        [HttpDelete("{id}")] // delete a specific review based on its id
+        // POST: /api/movies/{movieId}/reviews
+        [HttpPost("/api/movies/{movieId}/reviews")]
+        public async Task<ActionResult<ReviewDto>> PostReview(int movieId, ReviewCreateDto reviewCreateDto)
+        {
+            var created = await _serviceManager.ReviewService.CreateAsync(movieId, reviewCreateDto);
+            
+            if(created == null)
+            {
+                return NotFound();
+            }                        
+            
+            return CreatedAtAction(nameof(GetMovieReviews), new {movieId}, created);
+        }
+
+
+        [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReview(int id)
         {
-            var review = await _serviceManager.Reviews.GetAsync(id); // FindAsync was previosuly used. Works for EF Core
-            if(review == null)
+            var deleted = await _serviceManager.ReviewService.DeleteAsync(id);
+            if(!deleted)
             {
                 return NotFound();
             }
 
-            _serviceManager.Reviews.Remove(review);
-            await _serviceManager.CompleteAsync();
-
             return NoContent();
-        }*/
+        }
 
     }
 }

@@ -21,16 +21,9 @@ namespace MovieData.Repositories
             return await _context.Reviews.AsNoTracking().ToListAsync();
         }
 
-        public async Task<Review> GetAsync(int id)
+        public async Task<Review?> GetAsync(int id)
         {
-            var review = await _context.Reviews.FirstOrDefaultAsync(r => r.Id == id);
-
-            if(review == null)
-            {
-                throw new KeyNotFoundException($"Review med id {id} hittades inte");
-            }
-
-            return review;
+            return await _context.Reviews.FirstOrDefaultAsync(r => r.Id == id);            
         }
 
         public async Task<bool> AnyAsync(int id)

@@ -65,5 +65,19 @@ namespace Movie.Services
             };           
            
         }
+
+        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var actor = await _unitOfWork.Actors.GetAsync(id);
+            if(actor == null)
+            {
+                return false;
+            }
+
+            _unitOfWork.Actors.Remove(actor);
+            await _unitOfWork.CompleteAsync();
+
+            return true;
+        }
     }
 }

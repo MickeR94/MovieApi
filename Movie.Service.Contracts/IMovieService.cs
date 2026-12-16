@@ -12,5 +12,6 @@ namespace Movie.Service.Contracts
         Task<PagedResult<MovieDto>> GetPagedAsync(PagingParameters pagingParameters, CancellationToken cancellationToken = default);
         Task<MovieDto> CreateAsync(MovieCreateDto createDto, CancellationToken cancellationToken = default);
         Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
+        Task<bool> UpdateAsync(int id, MovieUpdateDto updateDto, CancellationToken cancellationToken = default);
     }
 }

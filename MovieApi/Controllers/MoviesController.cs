@@ -55,4 +55,16 @@ public class MoviesController : ControllerBase
         return NoContent();
     }
 
+    [HttpPut("{id}")]
+    public async Task<IActionResult> UpdateMovie(int id, MovieUpdateDto updateDto)
+    {
+        var updated = await _serviceManager.MovieService.UpdateAsync(id, updateDto);
+        if (!updated)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
+
 }

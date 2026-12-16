@@ -90,6 +90,8 @@ namespace Movie.Services
                 Reviews = movie.Reviews
                 .Select(r => new ReviewDto
                 {
+                    Id = r.Id,
+                    MovieId = r.MovieId,
                     ReviewerName = r.ReviewerName,
                     Comment = r.Comment,
                     Rating = r.Rating
@@ -137,6 +139,21 @@ namespace Movie.Services
                 return false;
             }
             _unitOfWork.Movies.Remove(movie);
+            await _unitOfWork.CompleteAsync();
+
+            return true;
+        }
+
+        public async Task<bool> UpdateAsync(int id, MovieUpdateDto updateDto, CancellationToken cancellationToken = default)
+        {
+            // get the movie
+            var movie = await _unitOfWork.Movies.GetAsync(id);
+            if(movie == null)
+            {
+                return false;
+            }
+
+            movie.Title = updateDto.Title; // EF core sees that Title has changed when CompleteAsync is called, so no need for _unitOfWork.Movies.Update
             await _unitOfWork.CompleteAsync();
 
             return true;

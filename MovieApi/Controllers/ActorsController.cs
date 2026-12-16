@@ -34,4 +34,17 @@ public class ActorsController : ControllerBase
 
         return Ok(actor);
     }
+
+    // DELETE api/Actors/{id}
+    [HttpDelete("{id}")]
+    public async Task<ActionResult> DeleteActor(int id)
+    {
+        var deleted = await _serviceManager.ActorService.DeleteAsync(id);
+        if (!deleted)
+        {
+            return NotFound();
+        }
+
+        return NoContent();
+    }
 }
