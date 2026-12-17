@@ -6,12 +6,31 @@ namespace MovieData
     {
         public static void Seed(this MovieApiContext context)
         {
+            // Creating the genres so they can be used when creating movies
+            if (context.Genres.Any() == false)
+            {
+                context.Genres.AddRange(
+                    new Genre { Name = "Action" },
+                    new Genre { Name = "Sci-Fi" },
+                    new Genre { Name = "Fantasy" },
+                    new Genre { Name = "Drama" },
+                    new Genre { Name = "Documentary" }
+                );
+                context.SaveChanges();
+            }
+
+            var action = context.Genres.First(g => g.Name == "Action");
+            var sciFi = context.Genres.First(g => g.Name == "Sci-Fi");
+            var fantasy = context.Genres.First(g => g.Name == "Fantasy");
+            var drama = context.Genres.First(g => g.Name == "Drama");
+            var documentary = context.Genres.First(g => g.Name == "Documentary");
+
             // Check if there already are movies seeded
             if (context.Movies.Any())
             {
                 return;
-            }
-
+            }                       
+            
             // Populate the Movies-list with movies. A movie needs: Title, Year, Genre, Duration. Then it needs additional MovieDetails, info about the Actor, and Reviews
             var movies = new Movie[]
             {
@@ -19,7 +38,7 @@ namespace MovieData
                 {
                     Title = "Iron Man",
                     Year = 2008,
-                    Genre = "Action/Sci-Fi",
+                    Genre = action,
                     Duration = 126,
                     MovieDetails = new MovieDetails
                     {
@@ -71,7 +90,7 @@ namespace MovieData
                 {
                     Title = "Sagan Om Ringen: Härskarringen",
                     Year = 2001,
-                    Genre = "Action Epic",
+                    Genre = action,
                     Duration = 178,
                     MovieDetails = new MovieDetails
                     {

@@ -21,6 +21,7 @@ namespace MovieData.Repositories
         {
             return await _context.Movies
                 .AsNoTracking()
+                .Include(m => m.Genre)
                 .ToListAsync();
         }
 
@@ -31,6 +32,7 @@ namespace MovieData.Repositories
 
             var items = await _context.Movies
                 .AsNoTracking()
+                .Include(m => m.Genre)
                 .OrderBy(m => m.Id) //Or by title could be cool. If that's the case, add .ThenBy for Id so movies with same names are always in same order
                 .Skip((parameters.Page - 1) * parameters.PageSize)
                 .Take(parameters.PageSize)
@@ -43,17 +45,7 @@ namespace MovieData.Repositories
         {
             return await _context.Movies.FirstOrDefaultAsync(m => m.Id == id);
 
-            // Old version
-            /*
-            var movie = await _context.Movies.FirstOrDefaultAsync(
-                m => m.Id == id);
-
-            if(movie == null)
-            {
-                throw new KeyNotFoundException($"Movie med id {id} hittades inte");
-            }
-
-            return movie;*/
+            
         }
 
         // Updated from part 3 task 1. Corresponding changes have been made in IMovieRepository. Method called in MoviesController
@@ -64,6 +56,7 @@ namespace MovieData.Repositories
                 .Include(m => m.MovieDetails)
                 .Include(m => m.Reviews)
                 .Include(m => m.Actors)
+                .Include(m => m.Genre)
                 .FirstOrDefaultAsync(m => m.Id == id);
         }
 

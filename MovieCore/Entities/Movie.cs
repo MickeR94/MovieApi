@@ -1,11 +1,13 @@
-﻿namespace MovieCore.Entities
+﻿using System.Diagnostics.Metrics;
+
+namespace MovieCore.Entities
 {
     public class Movie
     {
         public int Id { get; set; } // for this use case I chose int instead of Guid
         public string Title { get; set; } = string.Empty;
         public int Year { get; set; }
-        public string Genre { get; set; } = string.Empty;
+        //public string Genre { get; set; } = string.Empty;
         public int Duration { get; set; }
 
         // Link to MovieDetails
@@ -16,5 +18,9 @@
 
         // Link to Actor
         public List<Actor> Actors { get; set; } = new();
+
+        // M:1 - a movie has exactly ONE genre (required)
+        public int GenreId { get; set; }
+        public Genre Genre { get; set; } = null!;
     }
 }

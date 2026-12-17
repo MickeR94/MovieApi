@@ -29,7 +29,7 @@ namespace Movie.Services
                 Title = m.Title,
                 Year = m.Year,
                 Duration = m.Duration,
-                Genre = m.Genre
+                Genre = m.Genre.Name
             }).ToList();
 
             return movieDtos;
@@ -46,7 +46,7 @@ namespace Movie.Services
                 Title = m.Title,
                 Year = m.Year,
                 Duration = m.Duration,
-                Genre = m.Genre
+                Genre = m.Genre.Name
             }).ToList();
 
             return new PagedResult<MovieDto>
@@ -75,7 +75,7 @@ namespace Movie.Services
                     Id = movie.Id,
                     Title = movie.Title,
                     Year = movie.Year,
-                    Genre = movie.Genre,
+                    Genre = movie.Genre.Name,
                     Duration = movie.Duration
                 },
                 MovieStats = new MovieStatsDto
@@ -107,11 +107,14 @@ namespace Movie.Services
 
         public async Task<MovieDto> CreateAsync(MovieCreateDto createDto, CancellationToken cancellationToken = default)
         {
+            var genre = await _unitOfWork.Genres.GetAsync(createDto.GenreId)
+                ?? throw new BadRequestException($"Genre with id {createDto.GenreId} does not exist."); 
+            
             var movie = new MovieCore.Entities.Movie
             {                
                 Title = createDto.Title,
                 Year = createDto.Year,
-                Genre = createDto.Genre,
+                Genre = genre,
                 Duration = createDto.Duration
             };
 
@@ -123,7 +126,7 @@ namespace Movie.Services
                 Id = movie.Id,
                 Title = movie.Title,
                 Year = movie.Year,
-                Genre = movie.Genre,
+                Genre = genre.Name,
                 Duration = movie.Duration
             };
         }
