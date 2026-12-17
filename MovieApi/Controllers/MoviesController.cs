@@ -25,12 +25,7 @@ public class MoviesController : ControllerBase
     public async Task<ActionResult<MovieDetailsDto>> GetMovieDetails(int id)
     {
         var dto = await _serviceManager.MovieService.GetByIdAsync(id);
-
-        if (dto == null)
-        {
-            return NotFound();
-        }
-
+               
         return Ok(dto);
     }
 
@@ -45,12 +40,7 @@ public class MoviesController : ControllerBase
     [HttpDelete("{id}")]
     public async Task<IActionResult> DeleteMovie(int id)
     {
-        var deleted = await _serviceManager.MovieService.DeleteAsync(id);
-
-        if (!deleted)
-        {
-            return NotFound();
-        }
+        await _serviceManager.MovieService.DeleteAsync(id);       
 
         return NoContent();
     }
@@ -58,11 +48,7 @@ public class MoviesController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateMovie(int id, MovieUpdateDto updateDto)
     {
-        var updated = await _serviceManager.MovieService.UpdateAsync(id, updateDto);
-        if (!updated)
-        {
-            return NotFound();
-        }
+        await _serviceManager.MovieService.UpdateAsync(id, updateDto);        
 
         return NoContent();
     }

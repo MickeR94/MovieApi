@@ -27,12 +27,7 @@ namespace MovieApi.Controllers
         [HttpPost("/api/movies/{movieId}/reviews")]
         public async Task<ActionResult<ReviewDto>> PostReview(int movieId, ReviewCreateDto reviewCreateDto)
         {
-            var created = await _serviceManager.ReviewService.CreateAsync(movieId, reviewCreateDto);
-            
-            if(created == null)
-            {
-                return NotFound();
-            }                        
+            var created = await _serviceManager.ReviewService.CreateAsync(movieId, reviewCreateDto);          
             
             return CreatedAtAction(nameof(GetMovieReviews), new {movieId}, created);
         }
@@ -41,12 +36,7 @@ namespace MovieApi.Controllers
         [HttpDelete("{id}")]
         public async Task<IActionResult> DeleteReview(int id)
         {
-            var deleted = await _serviceManager.ReviewService.DeleteAsync(id);
-            if(!deleted)
-            {
-                return NotFound();
-            }
-
+            await _serviceManager.ReviewService.DeleteAsync(id);
             return NoContent();
         }
 

@@ -25,26 +25,16 @@ public class ActorsController : ControllerBase
     [HttpGet("{id}")]
     public async Task<ActionResult<ActorDto>> GetActor(int id)
     {
-        var actor = await _serviceManager.ActorService.GetByIdAsync(id);
-
-        if (actor == null)
-        {
-            return NotFound();
-        }
+        var actor = await _serviceManager.ActorService.GetByIdAsync(id);        
 
         return Ok(actor);
     }
 
     // DELETE api/Actors/{id}
     [HttpDelete("{id}")]
-    public async Task<ActionResult> DeleteActor(int id)
+    public async Task<IActionResult> DeleteActor(int id)
     {
-        var deleted = await _serviceManager.ActorService.DeleteAsync(id);
-        if (!deleted)
-        {
-            return NotFound();
-        }
-
+        await _serviceManager.ActorService.DeleteAsync(id);
         return NoContent();
     }
 
@@ -60,12 +50,7 @@ public class ActorsController : ControllerBase
     [HttpPut("{id}")]
     public async Task<IActionResult> UpdateActor(int id, ActorUpdateDto updateDto)
     {
-        var updated = await _serviceManager.ActorService.UpdateAsync(id, updateDto);
-        if (!updated)
-        {
-            return NotFound();
-        }
-
+        await _serviceManager.ActorService.UpdateAsync(id, updateDto);
         return NoContent();
     }
 
@@ -74,12 +59,6 @@ public class ActorsController : ControllerBase
     public async Task<ActionResult<ActorDto>> AddActorToMovie(int movieId, int actorId)
     {
         var actor = await _serviceManager.ActorService.AddToMovieAsync(movieId, actorId);
-
-        if (actor == null)
-        {
-            return NotFound();
-        }
-
         return Ok(actor);
     }
 }

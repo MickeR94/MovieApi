@@ -1,9 +1,10 @@
 using Microsoft.EntityFrameworkCore;
+using Movie.Service.Contracts;
+using Movie.Services;
+using MovieApi.ExceptionHandling;
 using MovieCore.DomainContracts;
 using MovieData;
 using MovieData.Repositories;
-using Movie.Service.Contracts;
-using Movie.Services;
 
 namespace MovieApi
 {
@@ -15,9 +16,14 @@ namespace MovieApi
 
             // Add services to the container.
 
-            builder.Services.AddControllers();
+            builder.Services.AddControllers(options =>
+            {
+                options.ReturnHttpNotAcceptable = true;
+            });
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
+            builder.Services.AddProblemDetails();
+            builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
 
             builder.Services.AddDbContext<MovieApiContext>(options =>
                 options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
@@ -27,6 +33,7 @@ namespace MovieApi
 
 
             var app = builder.Build();
+            app.UseExceptionHandler();
 
             // From Metod 2: Separat Seed-metod, Föreläsning Entity Framework CORE-Seeding - NOTE: Removed await since the Seed-method is synchronous and void
             using (var scope = app.Services.CreateScope())

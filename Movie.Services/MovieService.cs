@@ -2,6 +2,7 @@
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
+using MovieCore.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -62,14 +63,10 @@ namespace Movie.Services
         }
 
         // GetByIdAsync method
-        public async Task<MovieDetailsDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<MovieDetailsDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
-            var movie = await _unitOfWork.Movies.GetWithDetailsAsync(id); 
-
-            if(movie == null)
-            {
-                return null;
-            }
+            var movie = await _unitOfWork.Movies.GetWithDetailsAsync(id)
+                ?? throw new NotFoundException($"Movie with id {id} was not found");             
 
             var dto = new MovieDetailsDto
             {
@@ -131,32 +128,24 @@ namespace Movie.Services
             };
         }
 
-        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var movie = await _unitOfWork.Movies.GetAsync(id);
-            if(movie == null)
-            {
-                return false;
-            }
+            var movie = await _unitOfWork.Movies.GetAsync(id)
+                ?? throw new NotFoundException($"Movie with id {id} was not found.");
+            
             _unitOfWork.Movies.Remove(movie);
-            await _unitOfWork.CompleteAsync();
-
-            return true;
+            await _unitOfWork.CompleteAsync();            
         }
 
-        public async Task<bool> UpdateAsync(int id, MovieUpdateDto updateDto, CancellationToken cancellationToken = default)
+        public async Task UpdateAsync(int id, MovieUpdateDto updateDto, CancellationToken cancellationToken = default)
         {
             // get the movie
-            var movie = await _unitOfWork.Movies.GetAsync(id);
-            if(movie == null)
-            {
-                return false;
-            }
+            var movie = await _unitOfWork.Movies.GetAsync(id)
+                ?? throw new NotFoundException($"Movie with this id {id} was not found");
+            
 
             movie.Title = updateDto.Title; // EF core sees that Title has changed when CompleteAsync is called, so no need for _unitOfWork.Movies.Update
-            await _unitOfWork.CompleteAsync();
-
-            return true;
+            await _unitOfWork.CompleteAsync();            
         }
     }
             

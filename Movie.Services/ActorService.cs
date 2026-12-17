@@ -1,6 +1,7 @@
 ﻿using Movie.Service.Contracts;
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
+using MovieCore.Exceptions;
 namespace Movie.Services
 {
     public class ActorService : IActorService
@@ -48,14 +49,10 @@ namespace Movie.Services
             };
         }
 
-        public async Task<ActorDto?> GetByIdAsync(int id, CancellationToken cancellationToken = default)
+        public async Task<ActorDto> GetByIdAsync(int id, CancellationToken cancellationToken = default)
         {
-            var actor = await _unitOfWork.Actors.GetAsync(id);
-
-            if(actor == null)
-            {
-                return null;
-            }
+            var actor = await _unitOfWork.Actors.GetAsync(id)
+                ?? throw new NotFoundException($"No actor with id {id} was found");            
 
             return new ActorDto
             {
@@ -66,18 +63,14 @@ namespace Movie.Services
            
         }
 
-        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var actor = await _unitOfWork.Actors.GetAsync(id);
-            if(actor == null)
-            {
-                return false;
-            }
+            var actor = await _unitOfWork.Actors.GetAsync(id)
+                ?? throw new NotFoundException($"No actor with id {id} was found");           
 
             _unitOfWork.Actors.Remove(actor);
             await _unitOfWork.CompleteAsync();
 
-            return true;
         }
 
         public async Task<ActorDto> CreateAsync(ActorCreateDto createDto, CancellationToken cancellationToken = default)
@@ -99,35 +92,26 @@ namespace Movie.Services
             };
         }
 
-        public async Task<bool> UpdateAsync(int id, ActorUpdateDto updateDto, CancellationToken cancellationToken = default)
+        public async Task UpdateAsync(int id, ActorUpdateDto updateDto, CancellationToken cancellationToken = default)
         {
-            var actor = await _unitOfWork.Actors.GetAsync(id);
-            if(actor == null)
-            {
-                return false;
-            }
+            var actor = await _unitOfWork.Actors.GetAsync(id)
+                ?? throw new NotFoundException($"No actor with the id {id} was found");            
                         
             actor.Name = updateDto.Name;
             actor.BirthYear = updateDto.BirthYear;
             await _unitOfWork.CompleteAsync();
-
-            return true;
+            
         }
 
-        public async Task<ActorDto?> AddToMovieAsync(int movieId, int actorId, CancellationToken cancellationToken = default)
+        public async Task<ActorDto> AddToMovieAsync(int movieId, int actorId, CancellationToken cancellationToken = default)
         {
-            var movie = await _unitOfWork.Movies.GetWithActorsAsync(movieId);
-            if (movie == null)
-            {
-                return null;
-            }
+            var movie = await _unitOfWork.Movies.GetWithActorsAsync(movieId)
+                ?? throw new NotFoundException($"No movie matching the id {movieId} was found");
+            
 
-            var actor = await _unitOfWork.Actors.GetAsync(actorId);
-            if (actor == null)
-            {
-                return null;
-            }
-
+            var actor = await _unitOfWork.Actors.GetAsync(actorId)
+                ?? throw new NotFoundException($"No actor with the id {actorId} was found");
+            
             if (!movie.Actors.Contains(actor))
             {
                 movie.Actors.Add(actor);

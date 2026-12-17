@@ -1,6 +1,7 @@
 ﻿using Movie.Service.Contracts;
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
+using MovieCore.Exceptions;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -43,26 +44,21 @@ namespace Movie.Services
             };
         }
 
-        public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)
+        public async Task DeleteAsync(int id, CancellationToken cancellationToken = default)
         {
-            var review = await _unitOfWork.Reviews.GetAsync(id);
-            if(review == null)
-            {
-                return false;
-            }
+            var review = await _unitOfWork.Reviews.GetAsync(id)
+                ?? throw new NotFoundException($"Review with id {id} was not found.");
 
             _unitOfWork.Reviews.Remove(review);
             await _unitOfWork.CompleteAsync();
-
-            return true;
         }
 
-        public async Task<ReviewDto?> CreateAsync(int movieId, ReviewCreateDto createDto, CancellationToken cancellationToken = default)
+        public async Task<ReviewDto> CreateAsync(int movieId, ReviewCreateDto createDto, CancellationToken cancellationToken = default)
         {
             // Find the movie that should be reviewed            
             if(!await _unitOfWork.Movies.AnyAsync(movieId))
             {
-                return null; 
+                throw new NotFoundException($"Movie with id {movieId} was not found.");
             }
 
             var review = new MovieCore.Entities.Review
