@@ -17,11 +17,11 @@ namespace Movie.Services
         }
 
         // Get the reviews to a given movie
-        public async Task<IEnumerable<ReviewDto>> GetByMovieIdAsync(int movieId, CancellationToken cancellationToken = default)
+        public async Task<PagedResult<ReviewDto>> GetByMovieIdAsync(int movieId, PagingParameters pagingParameters, CancellationToken cancellationToken = default)
         {
-            var reviews = await _unitOfWork.Reviews.GetByMovieIdAsync(movieId);
-            
-            var reviewDtos = reviews.Select(r => new ReviewDto
+            var (items, totalCount) = await _unitOfWork.Reviews.GetByMovieIdAsync(movieId, pagingParameters);
+
+            var dtos = items.Select(r => new ReviewDto
             {
                 Id = r.Id,
                 MovieId = r.MovieId,
@@ -30,7 +30,17 @@ namespace Movie.Services
                 Rating = r.Rating
             }).ToList();
 
-            return reviewDtos;
+            return new PagedResult<ReviewDto>
+            {
+                Data = dtos,
+                Meta = new PagingMetadata
+                {
+                    TotalItems = totalCount,
+                    CurrentPage = pagingParameters.Page,
+                    TotalPages = (int)Math.Ceiling(totalCount / (double)pagingParameters.PageSize),
+                    PageSize = pagingParameters.PageSize
+                }
+            };
         }
 
         public async Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default)

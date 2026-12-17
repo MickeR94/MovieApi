@@ -1,4 +1,5 @@
-﻿using MovieCore.Entities;
+﻿using MovieCore.DTOs;
+using MovieCore.Entities;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -8,7 +9,7 @@ namespace MovieCore.DomainContracts
     public interface IReviewRepository
     {
         Task<IEnumerable<Review>> GetAllAsync();
-        Task<IEnumerable<Review>> GetByMovieIdAsync(int movieId);
+        Task<(IEnumerable<Review> Items, int TotalCount)> GetByMovieIdAsync(int movieId, PagingParameters parameters);
         Task<Review?> GetAsync(int id);
         Task<bool> AnyAsync(int id);
         void Add(Review review);

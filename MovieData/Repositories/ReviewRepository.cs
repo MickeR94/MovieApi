@@ -1,9 +1,10 @@
-﻿using System;
+﻿using Microsoft.EntityFrameworkCore;
+using MovieCore.DomainContracts;
+using MovieCore.DTOs;
+using MovieCore.Entities;
+using System;
 using System.Collections.Generic;
 using System.Text;
-using Microsoft.EntityFrameworkCore;
-using MovieCore.DomainContracts;
-using MovieCore.Entities;
 
 namespace MovieData.Repositories
 {
@@ -33,12 +34,21 @@ namespace MovieData.Repositories
             return review;
         }
 
-        public async Task<IEnumerable<Review>> GetByMovieIdAsync(int movieId)
+        public async Task<(IEnumerable<Review> Items, int TotalCount)> GetByMovieIdAsync(int movieId, PagingParameters parameters)
         {
-            return await _context.Reviews
+            var query = _context.Reviews
                 .AsNoTracking()
-                .Where(r => r.MovieId == movieId)
+                .Where(r => r.MovieId == movieId);
+
+            var totalCount = await query.CountAsync();
+
+            var items = await query
+                .OrderBy(r => r.Id)
+                .Skip((parameters.Page - 1) * parameters.PageSize)
+                .Take(parameters.PageSize)
                 .ToListAsync();
+
+            return (items, totalCount);
         }
 
         public void Add(Review review)

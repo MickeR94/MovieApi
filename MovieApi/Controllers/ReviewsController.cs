@@ -17,32 +17,11 @@ namespace MovieApi.Controllers
 
         // GET /api/movies/{movieId}/reviews <-- should get a collection of reviews, a list
         [HttpGet("/api/movies/{movieId}/reviews")]
-        public async Task<ActionResult<IEnumerable<ReviewDto>>> GetMovieReviews(int movieId)
+        public async Task<ActionResult<IEnumerable<ReviewDto>>> GetMovieReviews(int movieId, [FromQuery] PagingParameters pagingParameters)
         {
-            var reviews = await _serviceManager.ReviewService.GetByMovieIdAsync(movieId);
-            //var reviews = await _context.Reviews.FindAsync(movieId);
-            //var reviews = await _context.Reviews.Where(r => r.MovieId == movieId).ToListAsync();
-
-            return Ok(reviews);
+            var result = await _serviceManager.ReviewService.GetByMovieIdAsync(movieId, pagingParameters);
+            return Ok(result);
         }
-
-
-        // POST /api/movies/{movieId}/reviews <-- Post a review to a specific movie, key is movieId
-        /*
-        [HttpPost("/api/movies/{movieId}/reviews")]
-        public async Task<ActionResult<Review>> PostMovieReview(int movieId, Review review) // two parameters: the movieId and the review object, which contains ReviewerName, potential comment, and a rating
-        {
-            if(!await _serviceManager.MovieService.AnyAsync(movieId))
-            {
-                return NotFound();
-            }
-
-            review.MovieId = movieId;
-            _serviceManager.ReviewService.Add(review);
-
-            await _serviceManager.CompleteAsync();
-            return Created("", review);
-        }*/
 
         // POST: /api/movies/{movieId}/reviews
         [HttpPost("/api/movies/{movieId}/reviews")]
