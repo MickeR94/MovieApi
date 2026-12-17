@@ -68,4 +68,18 @@ public class ActorsController : ControllerBase
 
         return NoContent();
     }
+
+    // POST: api/movies/{movieId}/actors/{actorId}
+    [HttpPost("/api/movies/{movieId}/actors/{actorId}")]
+    public async Task<ActionResult<ActorDto>> AddActorToMovie(int movieId, int actorId)
+    {
+        var actor = await _serviceManager.ActorService.AddToMovieAsync(movieId, actorId);
+
+        if (actor == null)
+        {
+            return NotFound();
+        }
+
+        return Ok(actor);
+    }
 }

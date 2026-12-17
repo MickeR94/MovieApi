@@ -106,13 +106,40 @@ namespace Movie.Services
             {
                 return false;
             }
-
-            // Can this be done more efficiently? How does this affect memory or other resource use? What would happen if there were 100s of entries that are to be changed? What if only a few out of the hundred need to be changed?
+                        
             actor.Name = updateDto.Name;
             actor.BirthYear = updateDto.BirthYear;
             await _unitOfWork.CompleteAsync();
 
             return true;
+        }
+
+        public async Task<ActorDto?> AddToMovieAsync(int movieId, int actorId, CancellationToken cancellationToken = default)
+        {
+            var movie = await _unitOfWork.Movies.GetWithActorsAsync(movieId);
+            if (movie == null)
+            {
+                return null;
+            }
+
+            var actor = await _unitOfWork.Actors.GetAsync(actorId);
+            if (actor == null)
+            {
+                return null;
+            }
+
+            if (!movie.Actors.Contains(actor))
+            {
+                movie.Actors.Add(actor);
+                await _unitOfWork.CompleteAsync();
+            }
+
+            return new ActorDto
+            {
+                Id = actor.Id,
+                Name = actor.Name,
+                BirthYear = actor.BirthYear
+            };
         }
     }
 }

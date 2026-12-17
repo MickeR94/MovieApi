@@ -13,5 +13,6 @@ namespace Movie.Service.Contracts
         Task<bool> DeleteAsync(int id, CancellationToken cancellationToken = default);
         Task<ActorDto> CreateAsync(ActorCreateDto createDto, CancellationToken cancellationToken = default);
         Task<bool> UpdateAsync(int id, ActorUpdateDto updateDto, CancellationToken cancellationToken = default);
+        Task<ActorDto?> AddToMovieAsync(int movieId, int actorId, CancellationToken cancellationToken = default);
     }
 }
