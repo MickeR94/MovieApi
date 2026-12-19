@@ -3,6 +3,7 @@ using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Entities;
 using MovieCore.Exceptions;
+using MovieCore.Rules;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -107,6 +108,12 @@ namespace Movie.Services
 
         public async Task<MovieDto> CreateAsync(MovieCreateDto createDto, CancellationToken cancellationToken = default)
         {
+
+            if (await _unitOfWork.Movies.TitleExistsAsync(createDto.Title))
+            {
+                throw new ConflictException($"A movie titled '{createDto.Title}' already exists");
+            }
+
             var genre = await _unitOfWork.Genres.GetAsync(createDto.GenreId)
                 ?? throw new BadRequestException($"Genre with id {createDto.GenreId} does not exist."); 
             
@@ -149,6 +156,68 @@ namespace Movie.Services
 
             movie.Title = updateDto.Title; // EF core sees that Title has changed when CompleteAsync is called, so no need for _unitOfWork.Movies.Update
             await _unitOfWork.CompleteAsync();            
+        }
+
+        public async Task<MoviePatchDto> GetMovieForPatchAsync(int id, CancellationToken cancellationToken = default)
+        {
+            var movie = await _unitOfWork.Movies.GetWithDetailsAsync(id)
+                ?? throw new NotFoundException($"Movie with id {id} was not found.");
+
+            return new MoviePatchDto
+            {
+                Title = movie.Title,
+                Year = movie.Year,
+                Duration = movie.Duration,
+                GenreId = movie.GenreId,
+                Details = new MovieDetailsPatchDto
+                {
+                    Synopsis = movie.MovieDetails?.Synopsis ?? string.Empty,
+                    Language = movie.MovieDetails?.Language ?? string.Empty,
+                    Budget = movie.MovieDetails?.Budget ?? 0m
+                }
+            };
+        }
+
+        public async Task PatchMovieAsync(int id, MoviePatchDto dto, CancellationToken cancellationToken = default)
+        {
+            var movie = await _unitOfWork.Movies.GetForPatchAsync(id)
+                ?? throw new NotFoundException($"Movie with id {id} was not found.");
+
+            var genre = await _unitOfWork.Genres.GetAsync(dto.GenreId)
+                ?? throw new BadRequestException($"Genre with id {dto.GenreId} does not exist.");
+
+            if(await _unitOfWork.Movies.TitleExistsAsync(dto.Title, id))            
+            {
+                throw new ConflictException($"A movie titled '{dto.Title}' already exists.");
+            }
+
+            if (MovieRules.IsDocumentary(genre.Name))
+            {
+                if(dto.Details.Budget > MovieRules.MaxDocumentaryBudget)
+                {
+                    throw new BadRequestException($"A documentary can not have a budget over {MovieRules.MaxDocumentaryBudget:0}.");
+                }
+
+                if (movie.Actors.Count > MovieRules.MaxActorsInDocumentary)
+                {
+                    throw new BadRequestException($"A documentary cannot have more than {MovieRules.MaxActorsInDocumentary} actors.");
+                }
+            }
+
+            
+
+            movie.Title = dto.Title;
+            movie.Year = dto.Year;
+            movie.Duration = dto.Duration;
+            movie.GenreId = dto.GenreId;
+
+            movie.MovieDetails ??= new MovieDetails(); // if MovieDetails is null, create a new one
+            movie.MovieDetails.Synopsis = dto.Details.Synopsis;
+            movie.MovieDetails.Language = dto.Details.Language;
+            movie.MovieDetails.Budget = dto.Details.Budget;
+
+            await _unitOfWork.CompleteAsync();
+
         }
     }
             

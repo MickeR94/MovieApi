@@ -12,6 +12,7 @@ namespace MovieCore.DomainContracts
         Task<(IEnumerable<Review> Items, int TotalCount)> GetByMovieIdAsync(int movieId, PagingParameters parameters);
         Task<Review?> GetAsync(int id);
         Task<bool> AnyAsync(int id);
+        Task<int> CountForMovieAsync(int movieId);
         void Add(Review review);
         void Update(Review review);
         void Remove(Review review);

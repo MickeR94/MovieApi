@@ -64,7 +64,22 @@ namespace MovieData.Repositories
         {
             return await _context.Movies
                 .Include(m => m.Actors)
+                .Include(m => m.Genre)
                 .FirstOrDefaultAsync(m => m.Id == id);
+        }
+
+        public async Task<Movie?> GetForPatchAsync(int id)
+        {
+            return await _context.Movies
+                .Include(m => m.MovieDetails)
+                .Include(m => m.Actors) // for the documentary rule --> max 10 actors
+                .FirstOrDefaultAsync(m => m.Id == id);
+        }
+
+        public async Task<bool> TitleExistsAsync(string title, int? exceptMovieId = null)
+        {
+            return await _context.Movies.AnyAsync(m => 
+                m.Title == title && (exceptMovieId == null || m.Id != exceptMovieId));
         }
 
         public async Task<bool> AnyAsync(int id)

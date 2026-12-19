@@ -2,6 +2,7 @@
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Exceptions;
+using MovieCore.Rules;
 namespace Movie.Services
 {
     public class ActorService : IActorService
@@ -112,11 +113,18 @@ namespace Movie.Services
             var actor = await _unitOfWork.Actors.GetAsync(actorId)
                 ?? throw new NotFoundException($"No actor with the id {actorId} was found");
             
-            if (!movie.Actors.Contains(actor))
+            if (movie.Actors.Contains(actor))
             {
-                movie.Actors.Add(actor);
-                await _unitOfWork.CompleteAsync();
+                throw new ConflictException($"The actor {actor.Name} is already in the movie {movie.Title}.");
             }
+
+            if (MovieRules.IsDocumentary(movie.Genre.Name) && movie.Actors.Count >= MovieRules.MaxActorsInDocumentary)
+            {
+                throw new BadRequestException($"A documentary can not have more than {MovieRules.MaxActorsInDocumentary} actors");
+            }
+
+            movie.Actors.Add(actor);
+            await _unitOfWork.CompleteAsync();
 
             return new ActorDto
             {

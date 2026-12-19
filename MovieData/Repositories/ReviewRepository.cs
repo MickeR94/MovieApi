@@ -50,6 +50,10 @@ namespace MovieData.Repositories
 
             return (items, totalCount);
         }
+        public async Task<int> CountForMovieAsync(int movieId)
+        {
+            return await _context.Reviews.CountAsync(r => r.MovieId == movieId);
+        }
 
         public void Add(Review review)
         {

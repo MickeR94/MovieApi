@@ -11,8 +11,10 @@ namespace MovieCore.DomainContracts
         Task<IEnumerable<Movie>> GetAllAsync();
         Task<(IEnumerable<Movie> Items, int TotalCount)> GetPagedAsync(PagingParameters parameters);
         Task<Movie?> GetAsync(int id);
-        Task<Movie?> GetWithDetailsAsync(int id);  // Newly added to correctly get movies with details using IUnitOfWork in MoviesController
-        Task<Movie?> GetWithActorsAsync(int id); // Newly added
+        Task<Movie?> GetWithDetailsAsync(int id);  
+        Task<Movie?> GetWithActorsAsync(int id);
+        Task<Movie?> GetForPatchAsync(int id);
+        Task<bool> TitleExistsAsync(string title, int? exceptMovieId = null);
         Task<bool> AnyAsync(int id);
         void Add(Movie movie);
         void Update(Movie movie);

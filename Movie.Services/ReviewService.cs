@@ -2,6 +2,7 @@
 using MovieCore.DomainContracts;
 using MovieCore.DTOs;
 using MovieCore.Exceptions;
+using MovieCore.Rules;
 using System;
 using System.Collections.Generic;
 using System.Text;
@@ -59,6 +60,11 @@ namespace Movie.Services
             if(!await _unitOfWork.Movies.AnyAsync(movieId))
             {
                 throw new NotFoundException($"Movie with id {movieId} was not found.");
+            }
+
+            if(await _unitOfWork.Reviews.CountForMovieAsync(movieId) >= MovieRules.MaxReviewsPerMovie)
+            {
+                throw new BadRequestException($"A movie can have at most {MovieRules.MaxReviewsPerMovie} reviews");
             }
 
             var review = new MovieCore.Entities.Review

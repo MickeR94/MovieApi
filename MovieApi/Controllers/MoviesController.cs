@@ -1,6 +1,8 @@
+using Azure;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Service.Contracts;
 using MovieCore.DTOs;
+using Microsoft.AspNetCore.JsonPatch.SystemTextJson;
 
 [Route("api/[controller]")]
 [ApiController]
@@ -53,4 +55,20 @@ public class MoviesController : ControllerBase
         return NoContent();
     }
 
+    // PATCH api/movies/5
+    [HttpPatch("{id}")]
+    public async Task<IActionResult> PatchMovie(int id, JsonPatchDocument<MoviePatchDto> patchDocument)
+    {
+        var dto = await _serviceManager.MovieService.GetMovieForPatchAsync(id);
+
+        patchDocument.ApplyTo(dto, error => ModelState.AddModelError(error.AffectedObject?.GetType().Name ?? "patch", error.ErrorMessage));
+
+        if(!ModelState.IsValid || !TryValidateModel(dto))
+        {
+            return ValidationProblem(ModelState);
+        }
+
+        await _serviceManager.MovieService.PatchMovieAsync(id, dto);
+        return NoContent();
+    }
 }
