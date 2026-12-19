@@ -1,4 +1,5 @@
 <Solution>
+  <Project Path="Movie.Presentation/Movie.Presentation.csproj" Id="8a18d26f-b344-431f-a771-03efea71d573" />
   <Project Path="Movie.Service.Contracts/Movie.Service.Contracts.csproj" Id="4201ead9-e802-4186-866c-30d6d2e6ba72" />
   <Project Path="Movie.Services/Movie.Services.csproj" Id="8286841a-6aef-424d-b669-0ff3270078e8" />
   <Project Path="MovieApi/MovieApi.csproj" />

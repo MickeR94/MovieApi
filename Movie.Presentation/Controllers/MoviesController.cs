@@ -1,4 +1,3 @@
-using Azure;
 using Microsoft.AspNetCore.Mvc;
 using Movie.Service.Contracts;
 using MovieCore.DTOs;

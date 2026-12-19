@@ -19,7 +19,8 @@ namespace MovieApi
             builder.Services.AddControllers(options =>
             {
                 options.ReturnHttpNotAcceptable = true;
-            });
+            })
+                .AddApplicationPart(typeof(Movie.Presentation.AssemblyReference).Assembly);
             // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
             builder.Services.AddOpenApi();
             builder.Services.AddProblemDetails();
